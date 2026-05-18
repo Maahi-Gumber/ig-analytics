@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>IG Analytics — Dashboard</title>
+    <link rel="stylesheet" href="/static/css/dashboard.css" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;1,9..40,400&display=swap"
+      rel="stylesheet"
+    />
+  </head>
+  <body>
+    <div class="layout">
+      <aside class="sidebar">
+        <motion.div class="brand">
+          <span class="brand-icon" aria-hidden="true"></span>
+          <span class="brand-text">IG Analytics</span>
+        </div>
+
+        <nav class="nav" role="tablist" aria-label="Dashboard sections">
+          <button
+            type="button"
+            class="nav-item active"
+            role="tab"
+            id="nav-scraper"
+            aria-selected="true"
+            aria-controls="panel-scraper"
+            data-tab="scraper"
+          >
+            Scraper
+          </button>
+          <button
+            type="button"
+            class="nav-item"
+            role="tab"
+            id="nav-transform"
+            aria-selected="false"
+            aria-controls="panel-transform"
+            data-tab="transform"
+          >
+            Transform &amp; Clean
+          </button>
+        </nav>
+
+        <div id="sidebar-transform" class="sidebar-transform" hidden>
+          <div class="sidebar-field">
+            <label for="dataset-select">Dataset</label>
+            <select id="dataset-select" class="sidebar-select" disabled>
+              <option value="">Loading datasets…</option>
+            </select>
+          </div>
+
+          <div class="sidebar-field">
+            <label for="date-select">Posted date</label>
+            <select id="date-select" class="sidebar-select" disabled>
+              <option value="">Select a dataset first</option>
+            </select>
+          </div>
+
+          <button type="button" id="clean-btn" class="btn-sidebar" disabled>
+            Remove null rows
+          </button>
+
+          <p id="transform-status" class="sidebar-status" role="status" aria-live="polite"></p>
+        </div>
+      </aside>
+
+      <main class="main">
+        <header class="page-header">
+          <h1 id="page-title">Instagram Scraper</h1>
+          <p id="page-subtitle" class="subtitle">
+            Search a profile to scrape posts via Apify
+          </p>
+        </header>
+
+        <div
+          id="panel-scraper"
+          class="tab-panel active"
+          role="tabpanel"
+          aria-labelledby="nav-scraper"
+        >
+          <section class="search-panel">
+            <motion.div class="search-row">
+              <div class="field field-grow">
+                <label for="handle-input">Username</label>
+                <input
+                  id="handle-input"
+                  type="text"
+                  placeholder="e.g. lululemon"
+                  autocomplete="off"
+                  spellcheck="false"
+                />
+              </div>
+
+              <div class="field field-posts">
+                <label for="max-posts-range">
+                  Posts to scrape
+                  <span id="max-posts-value" class="posts-value">50</span>
+                </label>
+                <div class="range-wrap">
+                  <input
+                    id="max-posts-range"
+                    type="range"
+                    min="1"
+                    max="500"
+                    value="50"
+                    step="1"
+                  />
+                </div>
+              </div>
+
+              <div class="field field-action">
+                <span class="field-label-spacer" aria-hidden="true">&nbsp;</span>
+                <button type="button" id="search-btn" class="btn-primary">Search</button>
+              </div>
+            </div>
+            <p id="status-message" class="status-message" role="status" aria-live="polite"></p>
+          </section>
+
+          <section class="table-section">
+            <div class="table-header">
+              <h2 id="table-title">Latest posts</h2>
+              <span id="table-meta" class="table-meta"></span>
+            </div>
+            <div class="table-wrap">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Type</th>
+                    <th>Caption</th>
+                    <th>Likes</th>
+                    <th>Comments</th>
+                    <th>Views</th>
+                    <th>Posted</th>
+                    <th>Link</th>
+                  </tr>
+                </thead>
+                <tbody id="posts-body">
+                  <tr class="empty-row">
+                    <td colspan="7">Search an Instagram username to load posts.</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </section>
+        </div>
+
+        <div
+          id="panel-transform"
+          class="tab-panel"
+          role="tabpanel"
+          aria-labelledby="nav-transform"
+        >
+          <section class="info-panel">
+            <p class="panel-desc">
+              Each scraped profile is stored in its own table (e.g.
+              <code>posts_lululemon</code>). Use the sidebar to pick a dataset and
+              date, then remove rows that contain null values.
+            </p>
+          </section>
+
+          <section class="table-section">
+            <div class="table-header">
+              <h2 id="transform-table-title">Dataset preview</h2>
+              <span id="transform-table-meta" class="table-meta"></span>
+            </div>
+            <div class="table-wrap">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Type</th>
+                    <th>Caption</th>
+                    <th>Likes</th>
+                    <th>Comments</th>
+                    <th>Views</th>
+                    <th>Posted</th>
+                    <th>Link</th>
+                  </tr>
+                </thead>
+                <tbody id="transform-posts-body">
+                  <tr class="empty-row">
+                    <td colspan="7">Select a dataset in the sidebar to preview posts.</td>
+                  </tr>
+                </tbody>
+              </table>
+            </motion.div>
+          </section>
+        </div>
+      </main>
+    </div>
+
+    <script src="/static/js/dashboard.js"></script>
+  </body>
+</html>

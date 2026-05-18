@@ -1,0 +1,12 @@
+-- Scraped posts are now stored in per-handle tables (e.g. posts_lululemon).
+-- The legacy `posts` table remains for older data but new scrapes use handle tables.
+--
+-- Optional: migrate existing rows into handle tables:
+--
+-- INSERT INTO posts_lululemon (run_id, external_post_id, posted_at, ...)
+-- SELECT run_id, external_post_id, posted_at, ...
+-- FROM posts p
+-- JOIN runs r ON r.id = p.run_id
+-- JOIN accounts a ON a.id = r.account_id
+-- WHERE a.handle = 'lululemon'
+-- ON CONFLICT DO NOTHING;
