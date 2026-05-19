@@ -1,4 +1,4 @@
-from datetime import date, datetime
+from datetime import datetime
 from typing import Any
 
 from pydantic import BaseModel, ConfigDict, Field
@@ -70,14 +70,97 @@ class DatasetSummary(BaseModel):
     completed_at: datetime | None
 
 
-class CleanNullsRequest(BaseModel):
-    date: date
-    run_id: int | None = None
-
-
-class CleanNullsResult(BaseModel):
+class NullCountsResult(BaseModel):
     handle: str
-    date: date
-    run_id: int | None
-    rows_removed: int
-    rows_remaining: int
+    total_rows: int
+    columns: dict[str, int]
+
+
+class ColumnNullActionRequest(BaseModel):
+    column: str
+    action: str  # fill_zero | delete_rows | fill_average | interpolate | keep
+
+
+class ColumnNullActionResult(BaseModel):
+    handle: str
+    column: str
+    action: str
+    rows_affected: int
+
+
+class DatasetConfig(BaseModel):
+    handle: str
+    selected_columns: list[str]
+
+
+class DatasetConfigRequest(BaseModel):
+    selected_columns: list[str]
+
+
+class PreviewPage(BaseModel):
+    handle: str
+    run_id: int
+    page: int
+    page_size: int
+    total: int
+    active_columns: list[str]
+    items: list[dict[str, Any]]
+
+
+class DeleteDatasetResult(BaseModel):
+    handle: str
+    table_dropped: bool
+    table_name: str
+    runs_deleted: int
+
+
+class DuplicateCountResult(BaseModel):
+    handle: str
+    duplicate_rows: int
+    duplicated_post_ids: int
+
+
+class DedupeResult(BaseModel):
+    handle: str
+    rows_deleted: int
+
+
+class SaveTransformedRequest(BaseModel):
+    name: str
+    overwrite: bool = False
+
+
+class SaveTransformedResult(BaseModel):
+    source_handle: str
+    dest_table: str
+    columns: list[str]
+    row_count: int
+
+
+class EnforceFloorsResult(BaseModel):
+    handle: str
+    rows_updated: dict[str, int]
+
+
+class TransformedTableSummary(BaseModel):
+    name: str
+    table_name: str
+    row_count: int
+    columns: list[str]
+
+
+class TransformedChartData(BaseModel):
+    table_name: str
+    numeric_columns: list[str]
+    row_count: int
+    data: dict[str, list[float]]
+
+
+class TransformedPreviewRow(BaseModel):
+    rows: list[dict[str, Any]]
+    columns: list[str]
+
+
+class DropTransformedResult(BaseModel):
+    table_name: str
+    dropped: bool

@@ -4,114 +4,65 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>IG Analytics — Dashboard</title>
-    <link rel="stylesheet" href="/static/css/dashboard.css" />
+    <link rel="stylesheet" href="/static/css/dashboard.css?v=16" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link
-      href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;1,9..40,400&display=swap"
-      rel="stylesheet"
-    />
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;1,9..40,400&display=swap" rel="stylesheet" />
   </head>
   <body>
     <div class="layout">
+
+      <!-- ── Sidebar (sticky) ───────────────────────────────────────────── -->
       <aside class="sidebar">
-        <motion.div class="brand">
+        <div class="brand">
           <span class="brand-icon" aria-hidden="true"></span>
           <span class="brand-text">IG Analytics</span>
         </div>
-
         <nav class="nav" role="tablist" aria-label="Dashboard sections">
-          <button
-            type="button"
-            class="nav-item active"
-            role="tab"
-            id="nav-scraper"
-            aria-selected="true"
-            aria-controls="panel-scraper"
-            data-tab="scraper"
-          >
+          <button type="button" class="nav-item active" role="tab"
+            id="nav-scraper" aria-selected="true" aria-controls="panel-scraper" data-tab="scraper">
             Scraper
           </button>
-          <button
-            type="button"
-            class="nav-item"
-            role="tab"
-            id="nav-transform"
-            aria-selected="false"
-            aria-controls="panel-transform"
-            data-tab="transform"
-          >
+          <button type="button" class="nav-item" role="tab"
+            id="nav-transform" aria-selected="false" aria-controls="panel-transform" data-tab="transform">
             Transform &amp; Clean
           </button>
-        </nav>
-
-        <div id="sidebar-transform" class="sidebar-transform" hidden>
-          <div class="sidebar-field">
-            <label for="dataset-select">Dataset</label>
-            <select id="dataset-select" class="sidebar-select" disabled>
-              <option value="">Loading datasets…</option>
-            </select>
-          </div>
-
-          <div class="sidebar-field">
-            <label for="date-select">Posted date</label>
-            <select id="date-select" class="sidebar-select" disabled>
-              <option value="">Select a dataset first</option>
-            </select>
-          </div>
-
-          <button type="button" id="clean-btn" class="btn-sidebar" disabled>
-            Remove null rows
+          <button type="button" class="nav-item" role="tab"
+            id="nav-visualise" aria-selected="false" aria-controls="panel-visualise" data-tab="visualise">
+            Visualise
           </button>
-
-          <p id="transform-status" class="sidebar-status" role="status" aria-live="polite"></p>
-        </div>
+          <button type="button" class="nav-item" role="tab"
+            id="nav-analytics" aria-selected="false" aria-controls="panel-analytics" data-tab="analytics">
+            Analytics
+          </button>
+          <button type="button" class="nav-item" role="tab"
+            id="nav-forecasting" aria-selected="false" aria-controls="panel-forecasting" data-tab="forecasting">
+            Forecasting
+          </button>
+        </nav>
       </aside>
 
+      <!-- ── Main content ──────────────────────────────────────────────── -->
       <main class="main">
         <header class="page-header">
           <h1 id="page-title">Instagram Scraper</h1>
-          <p id="page-subtitle" class="subtitle">
-            Search a profile to scrape posts via Apify
-          </p>
+          <p id="page-subtitle" class="subtitle">Search a profile to scrape posts via Apify</p>
         </header>
 
-        <div
-          id="panel-scraper"
-          class="tab-panel active"
-          role="tabpanel"
-          aria-labelledby="nav-scraper"
-        >
+        <!-- ── SCRAPER PANEL ───────────────────────────────────────────── -->
+        <div id="panel-scraper" class="tab-panel active" role="tabpanel" aria-labelledby="nav-scraper">
           <section class="search-panel">
-            <motion.div class="search-row">
+            <div class="search-row">
               <div class="field field-grow">
                 <label for="handle-input">Username</label>
-                <input
-                  id="handle-input"
-                  type="text"
-                  placeholder="e.g. lululemon"
-                  autocomplete="off"
-                  spellcheck="false"
-                />
+                <input id="handle-input" type="text" placeholder="e.g. lululemon" autocomplete="off" spellcheck="false" />
               </div>
-
               <div class="field field-posts">
-                <label for="max-posts-range">
-                  Posts to scrape
-                  <span id="max-posts-value" class="posts-value">50</span>
-                </label>
+                <label for="max-posts-range">Posts to scrape <span id="max-posts-value" class="posts-value">50</span></label>
                 <div class="range-wrap">
-                  <input
-                    id="max-posts-range"
-                    type="range"
-                    min="1"
-                    max="500"
-                    value="50"
-                    step="1"
-                  />
+                  <input id="max-posts-range" type="range" min="1" max="1000" value="50" step="1" />
                 </div>
               </div>
-
               <div class="field field-action">
                 <span class="field-label-spacer" aria-hidden="true">&nbsp;</span>
                 <button type="button" id="search-btn" class="btn-primary">Search</button>
@@ -127,71 +78,488 @@
             </div>
             <div class="table-wrap">
               <table class="data-table">
-                <thead>
-                  <tr>
-                    <th>Type</th>
-                    <th>Caption</th>
-                    <th>Likes</th>
-                    <th>Comments</th>
-                    <th>Views</th>
-                    <th>Posted</th>
-                    <th>Link</th>
-                  </tr>
-                </thead>
+                <thead><tr>
+                  <th>Type</th><th>Caption</th><th>Likes</th>
+                  <th>Comments</th><th>Views</th><th>Posted</th><th>Link</th>
+                </tr></thead>
                 <tbody id="posts-body">
-                  <tr class="empty-row">
-                    <td colspan="7">Search an Instagram username to load posts.</td>
-                  </tr>
+                  <tr class="empty-row"><td colspan="7">Search an Instagram username to load posts.</td></tr>
                 </tbody>
               </table>
             </div>
           </section>
         </div>
 
-        <div
-          id="panel-transform"
-          class="tab-panel"
-          role="tabpanel"
-          aria-labelledby="nav-transform"
-        >
-          <section class="info-panel">
-            <p class="panel-desc">
-              Each scraped profile is stored in its own table (e.g.
-              <code>posts_lululemon</code>). Use the sidebar to pick a dataset and
-              date, then remove rows that contain null values.
-            </p>
+        <!-- ── TRANSFORM & CLEAN PANEL ─────────────────────────────────── -->
+        <div id="panel-transform" class="tab-panel" role="tabpanel" aria-labelledby="nav-transform" hidden>
+
+          <!-- 1. Dataset picker (raw + transformed) -->
+          <section class="search-panel transform-panel">
+            <h2 class="panel-title">Dataset tools</h2>
+            <p class="panel-desc">Select a raw dataset to clean, or pick a transformed table to preview.</p>
+            <div class="search-row">
+              <div class="field field-grow">
+                <label for="dataset-select">Dataset</label>
+                <select id="dataset-select" disabled>
+                  <option value="">Loading…</option>
+                </select>
+              </div>
+              <div class="field field-action">
+                <span class="field-label-spacer" aria-hidden="true">&nbsp;</span>
+                <button type="button" id="count-nulls-btn" class="btn-secondary" disabled>Count nulls</button>
+              </div>
+              <div class="field field-action">
+                <span class="field-label-spacer" aria-hidden="true">&nbsp;</span>
+                <button type="button" id="delete-dataset-btn" class="btn-danger" disabled>Delete</button>
+              </div>
+            </div>
+            <p id="transform-status" class="status-message" role="status" aria-live="polite"></p>
           </section>
 
-          <section class="table-section">
+          <!-- 2. Duplicates -->
+          <section id="dupes-section" class="tool-section" hidden>
+            <div class="tool-section-header">
+              <h2 class="tool-section-title">Duplicate rows</h2>
+              <p class="tool-section-desc">Duplicates are identified by <code>external_post_id</code>. The earliest row is kept.</p>
+            </div>
+            <div id="dupes-summary" class="dupes-summary"></div>
+            <div class="tool-section-footer">
+              <button type="button" id="dedupe-btn" class="btn-primary" disabled>Remove duplicates</button>
+              <p id="dedupe-status" class="status-message" role="status" aria-live="polite"></p>
+            </div>
+          </section>
+
+          <!-- 3. Null handling -->
+          <section id="null-actions-section" class="tool-section" hidden>
+            <div class="tool-section-header">
+              <h2 class="tool-section-title">Null handling</h2>
+              <p class="tool-section-desc">Choose an action per column, then click <strong>Apply actions</strong>.</p>
+            </div>
+            <div id="null-actions-grid" class="null-actions-grid"></div>
+            <div class="tool-section-footer">
+              <button type="button" id="apply-actions-btn" class="btn-primary">Apply actions</button>
+              <p id="apply-actions-status" class="status-message" role="status" aria-live="polite"></p>
+            </div>
+          </section>
+
+          <!-- 4. Column selection -->
+          <section id="col-select-section" class="tool-section" hidden>
+            <div class="tool-section-header">
+              <h2 class="tool-section-title">Column selection</h2>
+              <p class="tool-section-desc">
+                Choose which columns to keep. <code>weighted_engagement</code> (likes + comments×2) is always appended.
+              </p>
+            </div>
+            <div id="col-checkboxes" class="col-checkboxes"></div>
+            <div class="tool-section-footer">
+              <button type="button" id="save-cols-btn" class="btn-primary">Save selection</button>
+              <p id="save-cols-status" class="status-message" role="status" aria-live="polite"></p>
+            </div>
+          </section>
+
+          <!-- 5. Preview (top 5) -->
+          <section id="preview-section" class="table-section" hidden>
             <div class="table-header">
               <h2 id="transform-table-title">Dataset preview</h2>
               <span id="transform-table-meta" class="table-meta"></span>
             </div>
             <div class="table-wrap">
-              <table class="data-table">
-                <thead>
-                  <tr>
-                    <th>Type</th>
-                    <th>Caption</th>
-                    <th>Likes</th>
-                    <th>Comments</th>
-                    <th>Views</th>
-                    <th>Posted</th>
-                    <th>Link</th>
-                  </tr>
-                </thead>
+              <table class="data-table" id="preview-table">
+                <thead id="preview-thead"><tr></tr></thead>
                 <tbody id="transform-posts-body">
-                  <tr class="empty-row">
-                    <td colspan="7">Select a dataset in the sidebar to preview posts.</td>
-                  </tr>
+                  <tr class="empty-row"><td colspan="10">Select a dataset to preview.</td></tr>
                 </tbody>
               </table>
-            </motion.div>
+            </div>
           </section>
-        </div>
+
+          <!-- 6. Floor-rule + save transformed (raw datasets only) -->
+          <section id="raw-only-tools" hidden>
+            <!-- Floor note shown inside stats section – moved to a standalone notice -->
+            <section class="tool-section">
+              <div class="floor-rule-note">
+                <span class="floor-rule-icon">📌</span>
+                <span class="floor-rule-text">
+                  <strong>Floor rule:</strong> <code>likes_count</code> and <code>comments_count</code>
+                  values below 1 are set to 1.
+                </span>
+                <button type="button" id="enforce-floors-btn" class="btn-secondary btn-sm">Apply floor</button>
+              </div>
+              <p id="enforce-floors-status" class="status-message" role="status" aria-live="polite"></p>
+            </section>
+
+            <section id="save-transformed-section" class="tool-section save-transformed-section">
+              <div class="tool-section-header">
+                <h2 class="tool-section-title">Save as transformed table</h2>
+                <p class="tool-section-desc">
+                  Saves selected columns + <code>weighted_engagement</code> as
+                  <code>transformed_<em>name</em></code>.
+                </p>
+              </div>
+              <div class="save-row">
+                <div class="field field-grow">
+                  <label for="transformed-name-input">Table name suffix</label>
+                  <input id="transformed-name-input" type="text" placeholder="e.g. lululemon_clean" autocomplete="off" spellcheck="false" />
+                </div>
+                <div class="field">
+                  <label class="checkbox-label">
+                    <input type="checkbox" id="overwrite-checkbox" /> Overwrite if exists
+                  </label>
+                </div>
+                <div class="field field-action">
+                  <span class="field-label-spacer" aria-hidden="true">&nbsp;</span>
+                  <button type="button" id="save-transformed-btn" class="btn-primary">Save table</button>
+                </div>
+              </div>
+              <p id="save-transformed-status" class="status-message" role="status" aria-live="polite"></p>
+            </section>
+          </section>
+
+        </div><!-- /panel-transform -->
+
+        <!-- ── VISUALISE PANEL ──────────────────────────────────────────── -->
+        <div id="panel-visualise" class="tab-panel" role="tabpanel" aria-labelledby="nav-visualise" hidden>
+
+          <!-- Picker + controls -->
+          <section class="search-panel transform-panel">
+            <h2 class="panel-title">Visualise transformed dataset</h2>
+            <p class="panel-desc">
+              Select a <code>transformed_*</code> table to plot histograms, boxplots, and a
+              descriptive summary for all numeric columns.
+            </p>
+            <div class="search-row">
+              <div class="field field-grow">
+                <label for="vis-table-select">Transformed table</label>
+                <select id="vis-table-select" disabled>
+                  <option value="">Loading…</option>
+                </select>
+              </div>
+              <div class="field" style="align-self:flex-end;padding-bottom:13px">
+                <label class="checkbox-label" style="gap:8px;font-size:0.9rem">
+                  <input type="checkbox" id="log-scale-checkbox" />
+                  Use log scale (log1p)
+                </label>
+              </div>
+            </div>
+            <p id="vis-status" class="status-message" role="status" aria-live="polite"></p>
+          </section>
+
+          <!-- Describe table -->
+          <section id="vis-stats-section" class="tool-section" hidden>
+            <div class="tool-section-header">
+              <h2 class="tool-section-title">Summary statistics</h2>
+              <p class="tool-section-desc">count, mean, std, min, 25%, 50%, 75%, max for each numeric column.</p>
+            </div>
+            <div class="table-wrap">
+              <table class="data-table stats-table">
+                <thead><tr>
+                  <th>Column</th>
+                  <th class="num">Count</th><th class="num">Mean</th><th class="num">Std</th>
+                  <th class="num">Min</th><th class="num">25%</th><th class="num">50%</th>
+                  <th class="num">75%</th><th class="num">Max</th>
+                </tr></thead>
+                <tbody id="vis-stats-body"></tbody>
+              </table>
+            </div>
+          </section>
+
+          <!-- Histograms -->
+          <section id="vis-hist-section" class="tool-section" hidden>
+            <div class="tool-section-header">
+              <h2 class="tool-section-title">Histograms</h2>
+              <p class="tool-section-desc" id="vis-hist-desc">Distribution of each metric.</p>
+            </div>
+            <div id="vis-hist-grid" class="chart-grid"></div>
+          </section>
+
+
+        </div><!-- /panel-visualise -->
+
+        <!-- ── ANALYTICS PANEL ──────────────────────────────────────────── -->
+        <div id="panel-analytics" class="tab-panel" role="tabpanel" aria-labelledby="nav-analytics" hidden>
+
+          <!-- Global controls -->
+          <section class="search-panel transform-panel">
+            <h2 class="panel-title">Analytics</h2>
+            <p class="panel-desc">
+              Higher-level Instagram insights from a <code>transformed_*</code> table.
+              Set filters, then click <strong>Run Analysis</strong>.
+            </p>
+            <div class="search-row">
+              <div class="field field-grow">
+                <label for="an-table-select">Dataset (transformed_*)</label>
+                <select id="an-table-select" disabled>
+                  <option value="">Loading…</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="an-metric-select">Primary metric</label>
+                <select id="an-metric-select">
+                  <option value="weighted_engagement">Weighted Engagement</option>
+                  <option value="likes_count">Likes</option>
+                  <option value="comments_count">Comments</option>
+                  <option value="views_count">Views</option>
+                </select>
+              </div>
+            </div>
+            <div class="search-row an-filter-row">
+              <div class="field">
+                <label for="an-date-from">From</label>
+                <input type="date" id="an-date-from" />
+              </div>
+              <div class="field">
+                <label for="an-date-to">To</label>
+                <input type="date" id="an-date-to" />
+              </div>
+              <div class="field an-type-field">
+                <label>Content types</label>
+                <div class="an-type-checks">
+                  <label class="checkbox-label"><input type="checkbox" class="an-type-check" value="image" checked /> Image</label>
+                  <label class="checkbox-label"><input type="checkbox" class="an-type-check" value="video" checked /> Video</label>
+                  <label class="checkbox-label"><input type="checkbox" class="an-type-check" value="reel" checked /> Reel</label>
+                  <label class="checkbox-label"><input type="checkbox" class="an-type-check" value="carousel" checked /> Carousel</label>
+                </div>
+              </div>
+              <div class="field field-action">
+                <span class="field-label-spacer" aria-hidden="true">&nbsp;</span>
+                <button type="button" id="an-run-btn" class="btn-primary" disabled>Run Analysis</button>
+              </div>
+            </div>
+            <p id="an-status" class="status-message" role="status" aria-live="polite"></p>
+          </section>
+
+          <!-- ── Section 1: Content Performance ──────────────────────────── -->
+          <section id="an-cp-section" class="tool-section an-section" hidden>
+            <div class="tool-section-header">
+              <h2 class="tool-section-title">1 · Content Performance Deep-Dive</h2>
+              <p class="tool-section-desc">Top &amp; bottom posts, format comparison, and hit rate by content type.</p>
+            </div>
+            <div id="an-cp-kpis" class="an-kpi-row"></div>
+            <!-- Top / bottom tables -->
+            <div class="an-two-col">
+              <div>
+                <h3 class="an-subsection-title">Top 10 Posts</h3>
+                <div class="table-wrap">
+                  <table class="data-table an-table">
+                    <thead id="an-top10-thead"><tr></tr></thead>
+                    <tbody id="an-top10-body"><tr class="empty-row"><td>—</td></tr></tbody>
+                  </table>
+                </div>
+              </div>
+              <div>
+                <h3 class="an-subsection-title">Bottom 10 Posts</h3>
+                <div class="table-wrap">
+                  <table class="data-table an-table">
+                    <thead id="an-bottom10-thead"><tr></tr></thead>
+                    <tbody id="an-bottom10-body"><tr class="empty-row"><td>—</td></tr></tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+            <!-- Format charts -->
+            <div class="an-two-col" style="margin-top:1.5rem">
+              <div class="chart-card">
+                <div id="an-format-chart" class="an-plotly-div"></div>
+              </div>
+              <div class="chart-card">
+                <div id="an-hitrate-chart" class="an-plotly-div"></div>
+              </div>
+            </div>
+            <!-- Format summary table -->
+            <h3 class="an-subsection-title" style="margin-top:1.5rem">Format Summary</h3>
+            <div class="table-wrap">
+              <table class="data-table an-table">
+                <thead id="an-format-thead"><tr></tr></thead>
+                <tbody id="an-format-body"><tr class="empty-row"><td>—</td></tr></tbody>
+              </table>
+            </div>
+          </section>
+
+          <!-- ── Section 2: Posting Strategy ─────────────────────────────── -->
+          <section id="an-ps-section" class="tool-section an-section" hidden>
+            <div class="tool-section-header">
+              <h2 class="tool-section-title">2 · Posting Strategy &amp; Cadence</h2>
+              <p class="tool-section-desc">Posting consistency, best time windows, and engagement by schedule.</p>
+            </div>
+            <div id="an-ps-kpis" class="an-kpi-row"></div>
+            <div class="chart-card an-chart-full">
+              <div id="an-cadence-chart" class="an-plotly-div an-plotly-tall"></div>
+            </div>
+            <div class="chart-card an-chart-full" style="margin-top:1.25rem">
+              <div id="an-heatmap-chart" class="an-plotly-div an-plotly-tall"></div>
+            </div>
+            <div class="an-two-col" style="margin-top:1.25rem">
+              <div class="chart-card">
+                <div id="an-day-chart" class="an-plotly-div"></div>
+              </div>
+              <div class="chart-card">
+                <div id="an-hour-chart" class="an-plotly-div"></div>
+              </div>
+            </div>
+          </section>
+
+          <!-- ── Section 3: Trend Analytics ──────────────────────────────── -->
+          <section id="an-ta-section" class="tool-section an-section" hidden>
+            <div class="tool-section-header">
+              <h2 class="tool-section-title">3 · Campaign / Trend Views</h2>
+              <p class="tool-section-desc">Rolling averages, cadence over time, and before/after event comparison.</p>
+            </div>
+            <div id="an-ta-kpis" class="an-kpi-row"></div>
+            <div class="chart-card an-chart-full">
+              <div id="an-trend-chart" class="an-plotly-div an-plotly-tall"></div>
+            </div>
+            <div class="chart-card an-chart-full" style="margin-top:1.25rem">
+              <div id="an-posts-trend-chart" class="an-plotly-div an-plotly-tall"></div>
+            </div>
+            <!-- Before / after event -->
+            <div class="tool-section-header" style="margin-top:2rem">
+              <h3 class="an-subsection-title">Before / After Event Comparison</h3>
+              <p class="tool-section-desc">Compare engagement over 30-day windows before and after a campaign date.</p>
+            </div>
+            <div class="search-row">
+              <div class="field">
+                <label for="an-event-date">Event date</label>
+                <input type="date" id="an-event-date" />
+              </div>
+              <div class="field field-action">
+                <span class="field-label-spacer" aria-hidden="true">&nbsp;</span>
+                <button type="button" id="an-event-btn" class="btn-secondary">Compare</button>
+              </div>
+            </div>
+            <div id="an-ba-container" hidden>
+              <div class="an-two-col" style="align-items:start;margin-top:1rem">
+                <div class="table-wrap">
+                  <table class="data-table an-table">
+                    <thead id="an-ba-thead"><tr></tr></thead>
+                    <tbody id="an-ba-body"><tr class="empty-row"><td>—</td></tr></tbody>
+                  </table>
+                </div>
+                <div class="chart-card">
+                  <div id="an-ba-chart" class="an-plotly-div"></div>
+                </div>
+              </div>
+            </div>
+          </section>
+
+        </div><!-- /panel-analytics -->
+
+        <!-- ── FORECASTING PANEL ────────────────────────────────────────── -->
+        <div id="panel-forecasting" class="tab-panel" role="tabpanel" aria-labelledby="nav-forecasting" hidden>
+
+          <!-- Config -->
+          <section class="search-panel transform-panel">
+            <h2 class="panel-title">Forecasting</h2>
+            <p class="panel-desc">
+              Select a <code>transformed_*</code> table, pick a metric and frequency,
+              then let the system recommend models and generate an interactive forecast + PDF report.
+            </p>
+            <div class="search-row">
+              <div class="field field-grow">
+                <label for="fc-table-select">Dataset</label>
+                <select id="fc-table-select" disabled>
+                  <option value="">Loading…</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="fc-metric-select">Metric</label>
+                <select id="fc-metric-select">
+                  <option value="weighted_engagement">Weighted Engagement</option>
+                  <option value="likes_count">Likes</option>
+                  <option value="comments_count">Comments</option>
+                  <option value="views_count">Views</option>
+                </select>
+              </div>
+              <div class="field">
+                <label>Frequency</label>
+                <div class="fc-radio-group">
+                  <label class="checkbox-label"><input type="radio" name="fc-freq" value="auto" checked /> Auto</label>
+                  <label class="checkbox-label"><input type="radio" name="fc-freq" value="D" /> Daily</label>
+                  <label class="checkbox-label"><input type="radio" name="fc-freq" value="W" /> Weekly</label>
+                </div>
+              </div>
+              <div class="field" style="min-width:100px">
+                <label for="fc-horizon-input">Horizon</label>
+                <input type="number" id="fc-horizon-input" value="8" min="2" max="52" class="fc-num-input" />
+              </div>
+              <div class="field field-action">
+                <span class="field-label-spacer" aria-hidden="true">&nbsp;</span>
+                <button type="button" id="fc-prepare-btn" class="btn-primary" disabled>Prepare &amp; Recommend</button>
+              </div>
+            </div>
+            <p id="fc-status" class="status-message" role="status" aria-live="polite"></p>
+          </section>
+
+          <!-- Time series preview -->
+          <section id="fc-ts-section" class="tool-section" hidden>
+            <div class="tool-section-header">
+              <h2 class="tool-section-title">Historical Series</h2>
+            </div>
+            <div id="fc-ts-kpis" class="an-kpi-row"></div>
+            <p id="fc-ts-warning" class="fc-warning" hidden></p>
+            <div class="chart-card an-chart-full">
+              <div id="fc-ts-chart" class="an-plotly-div an-plotly-tall"></div>
+            </div>
+          </section>
+
+          <!-- Model recommendations -->
+          <section id="fc-rec-section" class="tool-section" hidden>
+            <div class="tool-section-header">
+              <h2 class="tool-section-title">Model Recommendations</h2>
+              <p class="tool-section-desc">
+                Select one or more models to run. The LLM recommendation stub is active
+                — plug in your API key in <code>app/routes/forecasting.py → _call_llm()</code>
+                for personalised suggestions.
+              </p>
+            </div>
+            <div id="fc-model-cards" class="fc-model-grid"></div>
+            <div class="tool-section-footer" style="margin-top:1rem">
+              <button type="button" id="fc-run-btn" class="btn-primary">Run Forecast</button>
+              <p id="fc-run-status" class="status-message" role="status" aria-live="polite"></p>
+            </div>
+          </section>
+
+          <!-- Results -->
+          <section id="fc-results-section" class="tool-section" hidden>
+            <div class="tool-section-header">
+              <h2 class="tool-section-title">Forecast Results</h2>
+            </div>
+
+            <!-- Per-model results (injected by JS) -->
+            <div id="fc-model-results"></div>
+
+            <!-- Comparison table (shown when >1 model) -->
+            <div id="fc-comparison-wrap" hidden>
+              <h3 class="an-subsection-title" style="margin-top:1.5rem">Model Comparison</h3>
+              <div class="table-wrap">
+                <table class="data-table an-table">
+                  <thead id="fc-cmp-thead"><tr></tr></thead>
+                  <tbody id="fc-cmp-body"></tbody>
+                </table>
+              </div>
+            </div>
+
+            <!-- LLM summary -->
+            <div class="fc-summary-card">
+              <h3 class="fc-summary-title">Analysis Summary</h3>
+              <div id="fc-summary-text" class="fc-summary-body"></div>
+            </div>
+
+            <!-- PDF download -->
+            <div class="fc-download-row">
+              <button type="button" id="fc-download-btn" class="btn-primary" disabled>
+                ⬇ Download PDF Report
+              </button>
+              <p id="fc-pdf-note" class="status-message"></p>
+            </div>
+          </section>
+
+        </div><!-- /panel-forecasting -->
+
       </main>
     </div>
 
-    <script src="/static/js/dashboard.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+    <script src="https://cdn.plot.ly/plotly-2.35.2.min.js"></script>
+    <script src="/static/js/dashboard.js?v=16" defer></script>
   </body>
 </html>

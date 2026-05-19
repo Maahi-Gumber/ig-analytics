@@ -1,0 +1,31 @@
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+.venv/
+venv/
+*.egg-info/
+dist/
+build/
+
+# Environment / secrets — NEVER commit these
+.env
+.env.*
+*.env
+
+# Database / temp files
+*.db
+*.sqlite3
+/tmp/
+
+# IDE
+.cursor/
+.vscode/
+.idea/
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Generated PDF reports (stored in /tmp at runtime)
+ig_fc_*/

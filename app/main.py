@@ -33,7 +33,7 @@ from fastapi.responses import FileResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 from sqlalchemy.exc import OperationalError
 
-from app.routes import analysis, transform
+from app.routes import analysis, analytics, forecasting, transform, visualise
 
 STATIC_DIR = Path(__file__).resolve().parent.parent / "static"
 
@@ -44,7 +44,10 @@ logging.basicConfig(
 
 app = FastAPI(title="IG Analytics", version="0.1.0")
 app.include_router(analysis.router)
+app.include_router(analytics.router)
+app.include_router(forecasting.router)
 app.include_router(transform.router)
+app.include_router(visualise.router)
 
 if STATIC_DIR.is_dir():
     app.mount("/static", StaticFiles(directory=STATIC_DIR), name="static")
