@@ -22,13 +22,12 @@ ALL_COLUMNS: tuple[str, ...] = (
     "likes_count",
     "comments_count",
     "views_count",
-    "saves_count",
     "permalink",
 )
 
 # Columns where "fill average" makes sense.
 _NUMERIC_COLUMNS: frozenset[str] = frozenset(
-    {"likes_count", "comments_count", "views_count", "saves_count"}
+    {"likes_count", "comments_count", "views_count"}
 )
 
 # Valid actions per column class.
@@ -79,7 +78,6 @@ def ensure_handle_posts_table(db: Session, handle: str) -> str:
                 likes_count       INTEGER,
                 comments_count    INTEGER,
                 views_count       INTEGER,
-                saves_count       INTEGER,
                 permalink         TEXT,
                 raw_json          JSONB        NOT NULL,
                 CONSTRAINT uq_{table}_run_external_id UNIQUE (run_id, external_post_id)
@@ -102,11 +100,11 @@ def insert_scraped_post(
             f"""
             INSERT INTO {table} (
                 run_id, external_post_id, posted_at, content_type, caption,
-                likes_count, comments_count, views_count, saves_count,
+                likes_count, comments_count, views_count,
                 permalink, raw_json
             ) VALUES (
                 :run_id, :external_post_id, :posted_at, :content_type, :caption,
-                :likes_count, :comments_count, :views_count, :saves_count,
+                :likes_count, :comments_count, :views_count,
                 :permalink, CAST(:raw_json AS jsonb)
             )
             ON CONFLICT (run_id, external_post_id) DO NOTHING
@@ -121,7 +119,6 @@ def insert_scraped_post(
             "likes_count": mapped.get("likes_count"),
             "comments_count": mapped.get("comments_count"),
             "views_count": mapped.get("views_count"),
-            "saves_count": mapped.get("saves_count"),
             "permalink": mapped.get("permalink"),
             "raw_json": json.dumps(mapped["raw_json"]),
         },
@@ -163,7 +160,7 @@ def fetch_posts_page(
         text(
             f"""
             SELECT id, external_post_id, posted_at, content_type, caption,
-                   likes_count, comments_count, views_count, saves_count, permalink
+                   likes_count, comments_count, views_count, permalink
             FROM {table}
             WHERE run_id = :run_id
             ORDER BY posted_at DESC NULLS LAST, id DESC
@@ -183,7 +180,6 @@ def fetch_posts_page(
             "likes_count": r["likes_count"],
             "comments_count": r["comments_count"],
             "views_count": r["views_count"],
-            "saves_count": r["saves_count"],
             "permalink": r["permalink"],
         }
         for r in rows

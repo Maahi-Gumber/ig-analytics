@@ -26,7 +26,6 @@ const COLUMNS = {
   likes_count:    { label: "Likes",       actions: ["keep","fill_zero","delete_rows","fill_average"] },
   comments_count: { label: "Comments",    actions: ["keep","fill_zero","delete_rows","fill_average"] },
   views_count:    { label: "Views",       actions: ["keep","fill_zero","delete_rows","fill_average"] },
-  saves_count:    { label: "Saves",       actions: ["keep","fill_zero","delete_rows","fill_average"] },
   permalink:      { label: "Link",        actions: ["keep","fill_zero","delete_rows"] },
 };
 
@@ -55,8 +54,7 @@ function $(s) { return document.querySelector(s); }
 function initElements() {
   // Scraper
   el.handleInput   = $("#handle-input");
-  el.maxPostsRange = $("#max-posts-range");
-  el.maxPostsValue = $("#max-posts-value");
+  el.maxPostsInput = $("#max-posts-input");
   el.searchBtn     = $("#search-btn");
   el.statusEl      = $("#status-message");
   el.postsBody     = $("#posts-body");
@@ -165,14 +163,8 @@ function formatDate(iso) {
 function truncate(s, len = 100) { if (!s) return "—"; return s.length <= len ? s : s.slice(0, len) + "…"; }
 function escapeHtml(s) { const d = document.createElement("div"); d.textContent = String(s ?? ""); return d.innerHTML; }
 function normalizeHandle(r) { return r.trim().replace(/^@/, "").toLowerCase(); }
-function getMaxPosts() { const n = parseInt(el.maxPostsRange?.value ?? "50", 10); return Number.isFinite(n) ? Math.min(MAX_SCRAPE, Math.max(1, n)) : 50; }
+function getMaxPosts() { const n = parseInt(el.maxPostsInput?.value ?? "50", 10); return Number.isFinite(n) ? Math.min(MAX_SCRAPE, Math.max(1, n)) : 50; }
 
-function updateRangeVisual() {
-  if (!el.maxPostsRange || !el.maxPostsValue) return;
-  const min = parseInt(el.maxPostsRange.min, 10), max = parseInt(el.maxPostsRange.max, 10), val = getMaxPosts();
-  el.maxPostsRange.style.setProperty("--range-pct", `${((val - min) / (max - min)) * 100}%`);
-  el.maxPostsValue.textContent = String(val);
-}
 
 async function api(path, options = {}) {
   const res = await fetch(path, { headers: { Accept: "application/json", ...options.headers }, ...options });
@@ -395,7 +387,7 @@ function renderPreview(previewData) {
   _previewIsRaw = true;
   _previewHandle = previewData.handle || "";
   const { items = [], active_columns = [], total = 0 } = previewData;
-  const NUMERIC = new Set(["likes_count","comments_count","views_count","saves_count","weighted_engagement"]);
+  const NUMERIC = new Set(["likes_count","comments_count","views_count","weighted_engagement"]);
 
   if (el.transformTableTitle)
     el.transformTableTitle.textContent = _previewHandle ? `@${_previewHandle} — top ${items.length}` : "Preview";
@@ -1037,11 +1029,8 @@ function renderContentPerformance(data) {
   renderAnTable("an-bottom10-thead", "an-bottom10-body", data.tables.bottom10);
   renderAnTable("an-format-thead", "an-format-body", data.tables.format_stats);
   renderPlotly("an-format-chart", data.charts.format_comparison);
-  renderPlotly("an-hitrate-chart", data.charts.hit_rate);
-  // Store explanations keyed by Plotly div id
   if (data.explanations) {
-    if (data.explanations.format_comparison) _anExplanations["an-format-chart"]  = data.explanations.format_comparison;
-    if (data.explanations.hit_rate)          _anExplanations["an-hitrate-chart"] = data.explanations.hit_rate;
+    if (data.explanations.format_comparison) _anExplanations["an-format-chart"] = data.explanations.format_comparison;
   }
   if (el.anCpSection) el.anCpSection.hidden = false;
 }
@@ -1364,7 +1353,6 @@ function bindEvents() {
     const btn = e.target.closest(".nav-item");
     if (btn && el.nav.contains(btn)) { e.preventDefault(); const id = btn.getAttribute("data-tab"); if (id) switchTab(id); }
   });
-  el.maxPostsRange?.addEventListener("input", updateRangeVisual);
   el.searchBtn?.addEventListener("click", onSearch);
   el.handleInput?.addEventListener("keydown", (e) => { if (e.key === "Enter") onSearch(); });
   el.datasetSelect?.addEventListener("change", onDatasetChange);
@@ -1400,7 +1388,6 @@ function bindEvents() {
 function init() {
   initElements();
   bindEvents();
-  updateRangeVisual();
   switchTab("scraper");
 }
 

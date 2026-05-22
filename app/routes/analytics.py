@@ -92,11 +92,6 @@ def _build_explain_prompt(chart_id: str, ctx: dict[str, Any]) -> str:
             f"worst type={ctx['worst_type']} (median {ctx['worst_median']}), "
             f"{ctx['n_types']} types total."
         ),
-        "hit_rate": (
-            f"Chart: bar chart of '% posts above 75th-percentile threshold' by content type.\n"
-            f"Data: threshold={ctx['threshold']}, best type={ctx['best_type']} "
-            f"({ctx['best_rate']}% of its posts are hits), metric={ctx['metric_label']}."
-        ),
         "cadence": (
             f"Chart: dual-axis chart — bars=posts per week (left axis), "
             f"line=mean {ctx['metric_label']} per week (right axis).\n"
@@ -143,13 +138,6 @@ def _stub_explanation(chart_id: str, ctx: dict[str, Any]) -> str:
             f"{ctx['best_type']} leads with a median of {ctx['best_median']}, "
             f"while {ctx['worst_type']} scores lowest at {ctx['worst_median']}. "
             f"Focus on producing more {ctx['best_type']} content to maximise engagement."
-        )
-    if chart_id == "hit_rate":
-        return (
-            f"A 'hit' is any post that beats the overall 75th-percentile threshold "
-            f"({ctx['threshold']}). Each bar shows what percentage of that content type's "
-            f"posts qualify as hits. {ctx['best_type']} has the highest hit rate "
-            f"({ctx['best_rate']}%) — it is the most reliably high-performing format."
         )
     if chart_id == "cadence":
         trend_str = {
@@ -210,11 +198,14 @@ def _stub_explanation(chart_id: str, ctx: dict[str, Any]) -> str:
 
 
 def _explain_chart(chart_id: str, ctx: dict[str, Any]) -> str:
-    prompt = _build_explain_prompt(chart_id, ctx)
-    raw    = _call_claude(prompt)
-    if raw == "__stub__":
-        return _stub_explanation(chart_id, ctx)
-    return raw
+    try:
+        prompt = _build_explain_prompt(chart_id, ctx)
+        raw    = _call_claude(prompt)
+        if raw == "__stub__":
+            return _stub_explanation(chart_id, ctx)
+        return raw
+    except Exception:
+        return ""
 
 
 def _batch_explain(chart_contexts: dict[str, dict[str, Any]]) -> dict[str, str]:
@@ -230,9 +221,11 @@ def _batch_explain(chart_contexts: dict[str, dict[str, Any]]) -> dict[str, str]:
         for fut in as_completed(futures):
             cid = futures[fut]
             try:
-                results[cid] = fut.result()
-            except Exception as exc:
-                results[cid] = f"Explanation unavailable ({exc})."
+                result = fut.result()
+                if result and result != "No explanation available for this chart.":
+                    results[cid] = result
+            except Exception:
+                pass  # skip — tooltip won't show if key is absent
     return results
 
 
@@ -356,18 +349,15 @@ def content_performance(
     top10 = _posts_table(df_sorted.head(10), metric)
     bottom10 = _posts_table(df_sorted.tail(10), metric)
 
-    threshold = float(df_valid[metric].quantile(0.75)) if not df_valid.empty else 0.0
     fig_format = go.Figure()
-    fig_hits = go.Figure()
     format_table: dict[str, Any] = {"headers": [], "rows": []}
-    hit_table: dict[str, Any] = {"headers": [], "rows": []}
 
     if "content_type" in df.columns and not df_valid.empty:
         grp_agg = df_valid.groupby("content_type")[metric].agg(
             Count="count", Mean="mean", Median="median",
         )
-        grp_p75 = df_valid.groupby("content_type")[metric].quantile(0.75).rename("P75")
-        grp_p90 = df_valid.groupby("content_type")[metric].quantile(0.90).rename("P90")
+        grp_p75 = df_valid.groupby("content_type")[metric].quantile(0.75).rename("75th Pct")
+        grp_p90 = df_valid.groupby("content_type")[metric].quantile(0.90).rename("90th Pct")
         grp = pd.concat([grp_agg, grp_p75, grp_p90], axis=1).reset_index().round(2)
         grp.rename(columns={"content_type": "Type"}, inplace=True)
         format_table = _df_to_table(grp)
@@ -385,33 +375,11 @@ def content_performance(
         _apply_layout(fig_format, f"Median {metric_label} by Content Type")
         fig_format.update_layout(showlegend=False, uniformtext=dict(mode="hide", minsize=9))
 
-        hit_series = (
-            df_valid.groupby("content_type")[metric]
-            .apply(lambda x: round(float((x >= threshold).mean() * 100), 1))
-        )
-        hit = hit_series.reset_index()
-        hit.columns = ["Type", "Hit Rate (%)"]
-        hit_table = _df_to_table(hit)
-
-        fig_hits = px.bar(
-            hit, x="Type", y="Hit Rate (%)", color="Type",
-            color_discrete_sequence=_COLORS,
-            labels={"Type": "Content Type"},
-        )
-        fig_hits.update_traces(
-            texttemplate="%{y:.1f}%",
-            textposition="outside",
-            hovertemplate="%{x}<br>Hit rate: %{y:.1f}%<extra></extra>",
-        )
-        _apply_layout(fig_hits, "% Posts Above 75th-Percentile Threshold")
-        fig_hits.update_layout(showlegend=False, uniformtext=dict(mode="hide", minsize=9))
-
     # ── Explanations ──────────────────────────────────────────────────────────
     explain_ctx: dict[str, dict[str, Any]] = {}
     if "content_type" in df.columns and not df_valid.empty and not grp.empty:
         best_row  = grp.loc[grp["Median"].idxmax()]
         worst_row = grp.loc[grp["Median"].idxmin()]
-        best_hit  = hit.loc[hit["Hit Rate (%)"].idxmax()]
         explain_ctx["format_comparison"] = {
             "metric_label": metric_label,
             "best_type":    str(best_row["Type"]),
@@ -420,29 +388,20 @@ def content_performance(
             "worst_median": float(worst_row["Median"]),
             "n_types":      len(grp),
         }
-        explain_ctx["hit_rate"] = {
-            "threshold":    round(threshold, 2),
-            "metric_label": metric_label,
-            "best_type":    str(best_hit["Type"]),
-            "best_rate":    float(best_hit["Hit Rate (%)"]),
-        }
     explanations = _batch_explain(explain_ctx)
 
     return {
         "metric": metric,
         "charts": {
             "format_comparison": _fig_json(fig_format),
-            "hit_rate": _fig_json(fig_hits),
         },
         "tables": {
             "top10": top10,
             "bottom10": bottom10,
             "format_stats": format_table,
-            "hit_rate": hit_table,
         },
         "kpis": {
             "total_posts": len(df),
-            "threshold_75th": round(threshold, 2),
         },
         "explanations": explanations,
     }
@@ -535,18 +494,19 @@ def posting_strategy(
         day_eng, x="Day", y=metric, color="Day",
         color_discrete_sequence=_COLORS,
         labels={"Day": "", metric: f"Avg {metric_label}"},
-        height=260,
+        height=300,
     )
     fig_day.update_traces(
         texttemplate="%{y:.0f}",
         textposition="outside",
+        cliponaxis=False,
         hovertemplate="%{x}<br>Avg: %{y:.0f}<extra></extra>",
     )
     _apply_layout(fig_day, f"Avg {metric_label} by Day of Week")
     fig_day.update_layout(
         showlegend=False,
-        uniformtext=dict(mode="hide", minsize=8),
         margin=dict(t=40, r=12, b=40, l=54),
+        yaxis=dict(range=[0, day_eng[metric].max() * 1.2] if not day_eng.empty else None),
     )
 
     # Bar: by hour of day (no bar labels – 24 bars are too dense; hover shows values)

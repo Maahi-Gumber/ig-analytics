@@ -4,7 +4,7 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>IG Analytics — Dashboard</title>
-    <link rel="stylesheet" href="/static/css/dashboard.css?v=16" />
+    <link rel="stylesheet" href="/static/css/dashboard.css?v=17" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;1,9..40,400&display=swap" rel="stylesheet" />
@@ -58,10 +58,8 @@
                 <input id="handle-input" type="text" placeholder="e.g. lululemon" autocomplete="off" spellcheck="false" />
               </div>
               <div class="field field-posts">
-                <label for="max-posts-range">Posts to scrape <span id="max-posts-value" class="posts-value">50</span></label>
-                <div class="range-wrap">
-                  <input id="max-posts-range" type="range" min="1" max="1000" value="50" step="1" />
-                </div>
+                <label for="max-posts-input">Posts to scrape (max 1000)</label>
+                <input id="max-posts-input" type="number" min="1" max="1000" value="50" step="1" placeholder="50" />
               </div>
               <div class="field field-action">
                 <span class="field-label-spacer" aria-hidden="true">&nbsp;</span>
@@ -332,7 +330,7 @@
           <section id="an-cp-section" class="tool-section an-section" hidden>
             <div class="tool-section-header">
               <h2 class="tool-section-title">1 · Content Performance Deep-Dive</h2>
-              <p class="tool-section-desc">Top &amp; bottom posts, format comparison, and hit rate by content type.</p>
+              <p class="tool-section-desc">Top &amp; bottom posts and format comparison by content type.</p>
             </div>
             <div id="an-cp-kpis" class="an-kpi-row"></div>
             <!-- Top / bottom tables -->
@@ -356,14 +354,9 @@
                 </div>
               </div>
             </div>
-            <!-- Format charts -->
-            <div class="an-two-col" style="margin-top:1.5rem">
-              <div class="chart-card">
-                <div id="an-format-chart" class="an-plotly-div"></div>
-              </div>
-              <div class="chart-card">
-                <div id="an-hitrate-chart" class="an-plotly-div"></div>
-              </div>
+            <!-- Format chart -->
+            <div class="chart-card" style="margin-top:1.5rem">
+              <div id="an-format-chart" class="an-plotly-div"></div>
             </div>
             <!-- Format summary table -->
             <h3 class="an-subsection-title" style="margin-top:1.5rem">Format Summary</h3>
@@ -560,6 +553,6 @@
 
     <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
     <script src="https://cdn.plot.ly/plotly-2.35.2.min.js"></script>
-    <script src="/static/js/dashboard.js?v=16" defer></script>
+    <script src="/static/js/dashboard.js?v=17" defer></script>
   </body>
 </html>
